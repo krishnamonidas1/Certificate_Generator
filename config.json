@@ -7,7 +7,9 @@
     "hindi":   {"left": 32, "right": 867, "indent": 46, "first_center": 260.5, "pitch": 30,   "size_px": 18.5, "style": "B"},
     "english": {"left": 32, "right": 867, "indent": 48, "first_center": 388, "pitch": 29.3, "size_px": 19.5,   "style": "I"},
     "year":    {"x": 459, "center_y": 212, "size_px": 23.5},
-    "date":    {"x": 119, "center_y": 578.5, "size_px": 13.5}
+    "date":    {"x": 119, "center_y": 578.5, "size_px": 13.5},
+    "signature": {"box": [672, 488, 862, 540]},
+    "principal": {"center_x": 766, "center_y": 577, "size_px": 14}
   },
 
   "paragraphs": {
@@ -29,6 +31,8 @@
     "role_hi": "प्रतिभागी",
     "role_en": "Participant",
     "grade_hi": "उत्कृष्ट",
-    "grade_en": "Outstanding"
+    "grade_en": "Outstanding",
+    "principal_hi": "सुरेन्द्र कुमार",
+    "principal_en": "Surender Kumar"
   }
 }

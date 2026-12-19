@@ -2,7 +2,7 @@
 
 Make hundreds of certificates in a few minutes. You give it a certificate design and an Excel list of names. It gives you one PDF per person, all packed in a single ZIP file.
 
-It works with English and Hindi text. You can use the built-in KVS workshop certificate, or upload your own design as an image, a PDF or a Word file.
+It works with English and Hindi text. You can use the built-in KVS workshop certificate, with the principal's name and signature added by you, or upload your own design as an image, a PDF or a Word file.
 
 Your files stay on your computer. The only thing that goes online is the optional "Auto-fill Hindi" button (see the Hindi section).
 
@@ -42,19 +42,40 @@ To stop the app, go back to the terminal and press Ctrl+C.
 ## 4. Quick start: the built-in KVS certificate
 
 1. At the top, keep "Built-in KVS certificate" selected.
-2. Fill the Workshop details: workshop name, date, days, duration in hours, and year.
+2. Fill the Workshop details: workshop name, date, days, duration in hours, and year. Then set the principal's name and upload the signature (see section 5).
    Type the English workshop name and press Enter. The Hindi box fills in by itself. Check it and correct it if needed.
-3. Add your participants. Either upload an Excel file (see section 5), or type them straight into the table.
+3. Add your participants. Either upload an Excel file (see section 6), or type them straight into the table.
 4. Click Auto-fill Hindi to fill any empty Hindi cells. Then read the Hindi names and fix any spelling.
 5. Pick a person in Preview and look at the certificate.
 6. Click Generate all certificates, then Download ZIP.
 
-The ZIP contains files like 001_Sunil_Bagdi.pdf, 002_Anita_Das.pdf and so on.
+The ZIP contains files like 001_Krishna_Moni_Das.pdf, 002_Neha_Borah.pdf and so on.
 
 To keep your workshop details for next time, click "Save these as default".
 
 
-## 5. The Excel file for the built-in certificate
+## 5. Principal's name and signature
+
+The built-in certificate has a blank space for the signature. The principal's name is printed under the "Principal" label.
+
+1. Under "Principal", type the name in English and press Enter. The Hindi name fills in by itself. Check the spelling.
+2. Upload the signature as a PNG or JPG.
+3. Keep "Remove the paper background from the signature" ticked if it is a photo on paper. Untick it if you want the picture exactly as it is.
+4. Look at the preview. The signature appears above the "Principal" label.
+5. Click "Save these as default" to keep the name and the signature for next time. The signature is stored in a file called signature.png next to app.py. Click "Remove the saved signature" to delete it.
+
+If you do not add a signature, the space stays blank. You can then sign the printed certificates by hand.
+
+For a good signature picture:
+- Sign with dark ink on plain white paper.
+- Take the photo in good light, straight from above, with the signature filling most of the picture.
+- A PNG with a transparent background is the best.
+- The signature is shrunk to fit a box above the label. A wide and short signature looks best.
+
+Do not upload signature.png to a public GitHub repository.
+
+
+## 6. The Excel file for the built-in certificate
 
 Use the first sheet. Row 1 holds the column names. Capital letters and spaces in the names do not matter.
 A ready example is included: sample_participants.xlsx.
@@ -62,7 +83,7 @@ A ready example is included: sample_participants.xlsx.
 | Column | Required | Example |
 |---|---|---|
 | title_en | yes | Mr, Mrs, Ms, Miss or Dr |
-| name_en | yes | Sunil Bagdi |
+| name_en | yes | Krishna Moni Das |
 | designation_en | yes | TGT (WE) |
 | school_en | yes | DIPHU |
 | name_hi | no, can be auto-filled | सुनील बागड़ी |
@@ -73,7 +94,9 @@ The Hindi title (श्री, श्रीमती, सुश्री, डॉ
 
 The workshop details usually come from the form, so they are the same for everyone. To give one person something different, add a column for it. A value in the Excel file beats the form for that person. You can use these columns:
 
-date, days, hours, year, workshop_en, workshop_hi, region_en, region_hi, role_en, role_hi, grade_en, grade_hi
+date, days, hours, year, workshop_en, workshop_hi, region_en, region_hi, role_en, role_hi, grade_en, grade_hi, principal_en, principal_hi
+
+The signature is the same for all certificates in one run. It cannot be different for each person.
 
 Tips:
 - Write dates as dd-mm-yyyy, for example 31-10-2026. Excel date cells are also fine.
@@ -81,7 +104,7 @@ Tips:
 - Empty rows are ignored.
 
 
-## 6. Using the table in the app
+## 7. Using the table in the app
 
 After you upload Excel, the people appear in a table. You can still change anything.
 
@@ -93,7 +116,7 @@ After you upload Excel, the people appear in a table. You can still change anyth
 The table is what gets printed. Whatever you see there goes on the certificates.
 
 
-## 7. Using your own template
+## 8. Using your own template
 
 At the top choose "My own template (image, PDF or Word)", then upload your file.
 The Excel column names must match the changing words (fields) in your template. A field is any word in curly brackets, like {name}, {course} or {date}. Use only letters, numbers and underscores. {Name} and {name} are the same.
@@ -142,7 +165,7 @@ Good to know:
 - PDF output needs LibreOffice installed on the computer. Without it you get Word (.docx) files in the ZIP and the preview is not shown. If you see "No module named docx", run: python -m pip install python-docx
 
 
-## 8. Hindi auto-fill
+## 9. Hindi auto-fill
 
 Where it works:
 - In the workshop details of the built-in certificate: type English, press Enter, and the Hindi box fills.
@@ -160,7 +183,7 @@ Please read these before you print:
 - The text you auto-fill is sent to Google's online translation services. Do not use it for anything private.
 
 
-## 9. Generate and download
+## 10. Generate and download
 
 1. Choose a person in Preview and check how the certificate looks.
 2. Click Generate all certificates.
@@ -171,7 +194,7 @@ If a person has a missing field, that row is skipped and the app tells you which
 Files are named with the row number and the English name, for example 003_Pooja_Sharma.pdf.
 
 
-## 10. Fixing common problems
+## 11. Fixing common problems
 
 | Problem | What to do |
 |---|---|
@@ -181,6 +204,8 @@ Files are named with the row number and the English name, for example 003_Pooja_
 | "None of the Excel columns match the template fields" | The Excel column names are different from the template fields. Rename them in Excel, or use the table. |
 | "Missing: name_hi" | The Hindi cell is empty. Click Auto-fill Hindi or type it. |
 | Auto-fill Hindi shows a warning | No internet, or the service is blocked. Type the Hindi yourself. |
+| The signature looks faint, or has a grey box around it | Use a clearer photo on plain white paper, in good light. Keep "Remove the paper background" ticked. A transparent PNG works best. |
+| The signature is too small | Crop the picture closer to the signature, so it fills most of the picture. |
 | Hindi spelling is not right | Edit the cell in the table. The table is what gets printed. |
 | Text is too long or runs off the certificate | In your own template, raise Width % or lower Size (pt). |
 | Preview or PDF is missing for a Word template | Install LibreOffice, then start the app again. |
@@ -189,7 +214,7 @@ Files are named with the row number and the English name, for example 003_Pooja_
 | A saved default did not come back | Defaults are saved in event.json next to app.py. Online hosts may clear this file. |
 
 
-## 11. Put it online (optional, free)
+## 12. Put it online (optional, free)
 
 1. Create a GitHub account and upload the certificate_tool folder to a new repository.
 2. Go to share.streamlit.io, sign in, and create a new app from that repository. Set the main file to app.py.
@@ -202,20 +227,20 @@ Notes:
 - Anyone with the link can use the app, so do not put private data in it unless you protect it.
 
 
-## 12. Change the built-in certificate (advanced)
+## 13. Change the built-in certificate (advanced)
 
 Everything for the built-in certificate is in config.json.
 - "defaults": the starting workshop details.
 - "paragraphs": the wording of the Hindi and English paragraphs. Anything in {curly brackets} is replaced and printed in blue.
-- "layout": positions and sizes of the text, in pixels of template.png.
+- "layout": positions and sizes of the text, in pixels of template.png. "signature" is the box where the signature picture goes. "principal" is where the principal's name line is printed.
 - "glossary": words that are replaced by a fixed Hindi text during Auto-fill.
 
-To use a different background for the built-in certificate, replace template.png with your image. Erase the old changing text from it first, then adjust "layout" in config.json to match.
+In template.png the signature and the principal's name are already erased, and the "Principal" label stays. To use a different background for the built-in certificate, replace template.png with your image. Erase the old changing text from it first, then adjust "layout" in config.json to match.
 
 If you only want a different design, it is easier to use "My own template" in the app.
 
 
-## 13. What is in the folder
+## 14. What is in the folder
 
 | File | What it is |
 |---|---|
@@ -229,8 +254,9 @@ If you only want a different design, it is easier to use "My own template" in th
 | fonts/ | Noto Sans and Noto Sans Devanagari fonts (open license). They are needed for Hindi text. |
 | requirements.txt | The packages to install. |
 | event.json | Created when you click "Save these as default". |
+| signature.png | Created when you save a signature. Not included at the start. |
 
 
-## 14. Credits
+## 15. Credits
 
 Fonts: Noto Sans and Noto Sans Devanagari by Google, under the SIL Open Font License.

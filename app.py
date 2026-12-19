@@ -54,7 +54,8 @@ mode = st.radio("Certificate template", ["Built-in KVS certificate", "My own tem
 
 if mode.startswith("Built-in"):
     EVENT_KEYS = ["workshop_en", "workshop_hi", "date", "days", "hours", "year",
-                  "region_en", "region_hi", "role_en", "role_hi", "grade_en", "grade_hi"]
+                  "region_en", "region_hi", "role_en", "role_hi", "grade_en", "grade_hi",
+                  "principal_en", "principal_hi"]
     for k in EVENT_KEYS:
         S.setdefault(k, D[k])
 
@@ -82,16 +83,40 @@ if mode.startswith("Built-in"):
             a, b = st.columns(2)
             a.text_input(f"{label} (English)", key=en, on_change=autofill, args=(en, hi, kind))
             b.text_input(f"{label} (Hindi)", key=hi)
+
+    st.subheader("Principal")
+    p1, p2 = st.columns(2)
+    p1.text_input("Principal name (English)", key="principal_en",
+                  on_change=autofill, args=("principal_en", "principal_hi", "name"))
+    p2.text_input("Principal name (Hindi)", key="principal_hi")
+    sig_file = st.file_uploader("Principal's signature (PNG or JPG)", type=["png", "jpg", "jpeg"], key="sig_up",
+                                help="A photo of a signature on white paper is fine. A PNG with a transparent background is best.")
+    clean = st.checkbox("Remove the paper background from the signature", value=True)
+    saved_sig = g.saved_signature()
+    if sig_file:
+        signature = g.prepare_signature(sig_file.getvalue(), clean)
+    else:
+        signature = saved_sig
+    if signature:
+        st.image(signature, width=220, caption="Signature on the certificate" + ("" if sig_file else " (saved)"))
+    else:
+        st.caption("No signature added. The signature space stays blank.")
+
     event = {k: S[k].strip() for k in EVENT_KEYS}
     if st.button("Save these as default"):
         g.save_event(event)
-        st.success("Saved. They will be filled in next time.")
+        if sig_file:
+            g.save_signature(signature)
+        st.success("Saved. They will be filled in next time." + (" The signature is saved too." if sig_file else ""))
+    if saved_sig and st.button("Remove the saved signature"):
+        g.delete_signature()
+        st.rerun()
 
     columns = g.TABLE_COLUMNS
     prep = lambda row: g.prepare(row, event)
-    preview = lambda data: to_img(g.render(data))
-    build = lambda rows, progress: (*g.build_zip(rows, progress, event), "")
-    sig = str(sorted(event.items()))
+    preview = lambda data: to_img(g.render(data, signature))
+    build = lambda rows, progress: (*g.build_zip(rows, progress, event, signature), "")
+    sig = str(sorted(event.items())) + str(hash(signature))
     sample_file = g.sample_xlsx()
 
 else:

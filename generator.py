@@ -9,9 +9,10 @@ import re
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from fpdf import FPDF
-from PIL import Image
+from PIL import Image, ImageFilter, ImageOps
 
 BASE = Path(__file__).parent
 CFG = json.loads((BASE / "config.json").read_text(encoding="utf-8"))
@@ -20,7 +21,8 @@ if EVENT_FILE.exists():
     CFG["defaults"].update(json.loads(EVENT_FILE.read_text(encoding="utf-8")))
 FONTS = BASE / "fonts"
 TEMPLATE = BASE / CFG["template"]
-TEMPLATE_W = Image.open(TEMPLATE).size[0]          # template width in px
+TEMPLATE_W, TEMPLATE_H = Image.open(TEMPLATE).size   # template size in px
+SIGNATURE_FILE = BASE / "signature.png"            # signature saved from the app
 W_MM, H_MM = CFG["page_mm"]
 K = W_MM / TEMPLATE_W                              # mm per template pixel
 PT = K * 72 / 25.4                                 # points per template pixel
@@ -197,18 +199,83 @@ def paragraph(pdf, template, data, lay, hindi):
     return [" ".join("".join(t for t, _, _ in words[i]) for i in idx) for idx in lines]
 
 
-def render(data):
-    """One participant (prepared dict) -> PDF bytes."""
+def prepare_signature(raw, clean=True):
+    """Signature photo or PNG -> transparent PNG bytes, cropped to the ink.
+    clean=True turns the light paper of a photo into transparency."""
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGBA")
+    img.thumbnail((1200, 1200))
+    alpha = np.asarray(img.getchannel("A"), dtype=float)
+    if clean and alpha.min() >= 250:                           # opaque photo: paper -> transparent, ink stays
+        gray = img.convert("L")
+        paper = np.asarray(gray.filter(ImageFilter.MaxFilter(25)).filter(ImageFilter.GaussianBlur(12)), dtype=float)
+        rel = np.asarray(gray, dtype=float) / np.maximum(paper, 1)      # 1.0 = paper, lower = ink (even if lighting is uneven)
+        alpha = np.clip((0.90 - rel) * 255 / 0.45, 0, 255)
+        img.putalpha(Image.fromarray(alpha.astype("uint8")))
+    if (alpha < 250).any():
+        box = Image.fromarray(((alpha > 20) * 255).astype("uint8")).getbbox()
+        if box:
+            img = img.crop((max(box[0] - 4, 0), max(box[1] - 4, 0), min(box[2] + 4, img.width), min(box[3] + 4, img.height)))
+    img.thumbnail((1200, 600))
+    out = io.BytesIO()
+    img.save(out, "PNG")
+    return out.getvalue()
+
+
+def saved_signature():
+    return SIGNATURE_FILE.read_bytes() if SIGNATURE_FILE.exists() else None
+
+
+def save_signature(png):
+    SIGNATURE_FILE.write_bytes(png)
+
+
+def delete_signature():
+    SIGNATURE_FILE.unlink(missing_ok=True)
+
+
+def _principal(pdf, data, signature):
+    """Signature image above the 'Principal' label, and the principal's name under it."""
+    if signature:
+        x0, y0, x1, y1 = LAY["signature"]["box"]
+        kx, ky = K, H_MM / TEMPLATE_H                          # the template image fills the page exactly
+        im = Image.open(io.BytesIO(signature))
+        s = min((x1 - x0) * kx / im.width, (y1 - y0) * ky / im.height)
+        w, h = im.width * s, im.height * s
+        pdf.image(io.BytesIO(signature), (x0 + x1) / 2 * kx - w / 2, y1 * ky - h, w, h)
+    hi, en = data.get("principal_hi", ""), data.get("principal_en", "")
+    text = f"({hi}) / ({en})" if hi and en else f"({hi or en})" if (hi or en) else ""
+    if text:
+        p = LAY["principal"]
+        words = _words(text.replace("{", "").replace("}", ""), {}, True)
+        size = p["size_px"] * PT
+        space = _width(pdf, "hi", "", size, " ")
+        wid = [sum(_width(pdf, f, "", size, t) for t, _, f in w) for w in words]
+        x = p["center_x"] * K - (sum(wid) + space * (len(words) - 1)) / 2
+        lh = size * 0.3528 * 1.6
+        for w, ww in zip(words, wid):
+            for t, _, fam in w:
+                pdf.set_font(fam, "", size)
+                pdf.set_text_color(*COL["text"])
+                tw = pdf.get_string_width(t)
+                pdf.set_xy(x, p["center_y"] * K - lh / 2)
+                pdf.cell(tw + 0.2, lh, t)
+                x += tw
+            x += space
+
+
+def render(data, signature=None):
+    """One participant (prepared dict) -> PDF bytes. signature: PNG bytes or None (blank)."""
     pdf = _new_pdf()
     paragraph(pdf, CFG["paragraphs"]["hindi"], data, LAY["hindi"], True)
     paragraph(pdf, CFG["paragraphs"]["english"], data, LAY["english"], False)
     y, d = LAY["year"], LAY["date"]
     _put(pdf, data["year"], y["x"], y["center_y"], "en", "B", y["size_px"], COL["green"])
     _put(pdf, data["date"], d["x"], d["center_y"], "en", "B", d["size_px"], COL["text"])
+    _principal(pdf, data, signature)
     return bytes(pdf.output())
 
 
-def build_zip(rows, progress=None, event=None):
+def build_zip(rows, progress=None, event=None, signature=None):
     """All rows -> (zip_bytes, list of (row_number, problem))."""
     buf, problems = io.BytesIO(), []
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -217,7 +284,7 @@ def build_zip(rows, progress=None, event=None):
             if missing:
                 problems.append((i, "missing: " + ", ".join(missing)))
             else:
-                z.writestr(f"{i:03d}_{safe_name(data['name_en'])}.pdf", render(data))
+                z.writestr(f"{i:03d}_{safe_name(data['name_en'])}.pdf", render(data, signature))
             if progress:
                 progress(i / len(rows))
     return buf.getvalue(), problems
