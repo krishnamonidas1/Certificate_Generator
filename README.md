@@ -173,7 +173,7 @@ Where it works:
   In your own template, if you use {name_hi}, the app adds a name_en column so you can type English and fill Hindi.
 
 How it works:
-- Names, schools and places are written by sound. Sunil Bagdi becomes सुनील बागड़ी.
+- Names, schools and places are written by sound. Krishna Moni Das becomes कृष्णा मोनी दास.
 - Other text, like a designation or a workshop name, is translated.
 - Capital abbreviations such as TGT, ICT or PGT stay as typed. A few are expanded by a small glossary in config.json, for example WE becomes कार्य शिक्षा. You can add more entries to the "glossary" section.
 
